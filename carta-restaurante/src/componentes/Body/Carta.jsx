@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import Producto from "./Producto";
-import './Carta.css';
+import "./Carta.css";
 
-function Carta({ categoria, imagen, productos, onEditar, onBorrar, onActualizarProductos }) {
+function Carta({ categoria, imagen, productos, onEditar, onBorrar, onActualizarProductos, indexCategoria }) {
   const [listaProductos, setListaProductos] = useState(productos);
 
   // Añadir producto
@@ -10,31 +10,41 @@ function Carta({ categoria, imagen, productos, onEditar, onBorrar, onActualizarP
     const nombre = prompt("Nombre del nuevo producto:");
     const precio = parseFloat(prompt("Precio:"));
     if (nombre && !isNaN(precio)) {
-      const nuevos = [...listaProductos, { nombre, precio }];
+      const producto = { nombre, precio };
+      const nuevos = [...listaProductos, producto];
       setListaProductos(nuevos);
-      onActualizarProductos(nuevos);
+
+      // 🔹 Llamamos al padre con el índice de categoría correcto
+      onActualizarProductos(indexCategoria, null, "agregar", producto);
     }
   };
 
   // Editar producto
   const editarProducto = (index) => {
-    const nuevoNombre = prompt("Nuevo nombre:", listaProductos[index].nombre);
-    const nuevoPrecio = parseFloat(prompt("Nuevo precio:", listaProductos[index].precio));
+    const prod = listaProductos[index];
+    const nuevoNombre = prompt("Nuevo nombre:", prod.nombre);
+    const nuevoPrecio = parseFloat(prompt("Nuevo precio:", prod.precio));
     if (nuevoNombre && !isNaN(nuevoPrecio)) {
+      const producto = { nombre: nuevoNombre, precio: nuevoPrecio };
       const nuevos = [...listaProductos];
-      nuevos[index] = { nombre: nuevoNombre, precio: nuevoPrecio };
+      nuevos[index] = producto;
       setListaProductos(nuevos);
-      onActualizarProductos(nuevos);
+
+      // 🔹 Pasamos el id del producto al actualizar
+      onActualizarProductos(indexCategoria, null, "editar", producto, prod.id);
     }
   };
 
   // Borrar producto
   const borrarProducto = (index) => {
+    const prod = listaProductos[index];
     const confirmar = confirm("¿Seguro que deseas borrar este producto?");
     if (confirmar) {
       const nuevos = listaProductos.filter((_, i) => i !== index);
       setListaProductos(nuevos);
-      onActualizarProductos(nuevos);
+
+      // 🔹 Avisamos al padre que se borre en la API
+      onActualizarProductos(indexCategoria, null, "borrar", null, prod.id);
     }
   };
 
@@ -42,7 +52,6 @@ function Carta({ categoria, imagen, productos, onEditar, onBorrar, onActualizarP
     <div className="carta">
       <h2 className="categoria">{categoria}</h2>
       <img src={imagen} alt={categoria} className="categoria-img" />
-
 
       <div style={{ textAlign: "center", marginBottom: "10px" }}>
         <button onClick={onEditar}>Editar categoría</button>

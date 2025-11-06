@@ -1,22 +1,24 @@
 import React from "react";
 import Carta from "./Carta";
-import './Body.css';
+import "./Body.css";
 
 function Body({ carta, editarCategoria, borrarCategoria, actualizarProductos }) {
   return (
-    <div className="body-container">
+    <div className="body">
       {carta.map((cat, i) => (
         <Carta
           key={i}
           categoria={cat.categoria}
           imagen={cat.imagen}
           productos={cat.productos}
+          indexCategoria={i} // 🔹 Pasamos el índice de la categoría
           onEditar={() => editarCategoria(i)}
           onBorrar={() => borrarCategoria(i)}
-          onActualizarProductos={(productos) => actualizarProductos(i, productos)}
+          onActualizarProductos={(indexCategoria, nuevosProductos, accion, producto, idProd) =>
+            actualizarProductos(i, nuevosProductos, accion, producto, idProd)
+          }
         />
       ))}
-      <span className="body-separator"></span>
     </div>
   );
 }
